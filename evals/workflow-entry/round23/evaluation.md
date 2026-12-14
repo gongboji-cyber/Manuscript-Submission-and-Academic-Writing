@@ -14,6 +14,8 @@ Environment: Python standard library only. Command:
 python -B evals/workflow-entry/round23/verify_cross_software_contract.py
 ```
 
+Observed on 2026-12-14: exit 0; 5/5 case decisions passed; 7/7 required contract tokens present; no missing token. Shell built-in elapsed time was 0.032 s. `/usr/bin/time` was absent (exit 127), so no package was installed and the run was repeated with the shell built-in timer. The environment did not expose model-token or monetary-call cost.
+
 The raw prompts are in `cases.json`; expected decisions are isolated in `rubric.json`. The five synthetic cases cover normal, same-label boundary, known condition difference, not applicable and unseen/undefined input. No patient data, private workbook value or vendor formula is included.
 
 ## Acceptance and boundary
