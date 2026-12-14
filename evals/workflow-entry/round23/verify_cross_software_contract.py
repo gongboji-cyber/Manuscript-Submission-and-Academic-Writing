@@ -6,6 +6,11 @@ from pathlib import Path
 
 
 REQUIRED = ("measurand", "unit", "roi", "aggregation", "method", "pipeline")
+CONTRACT_TOKENS = (
+    "IMPLEMENTED", "NOT_IMPLEMENTED", "NOT_APPLICABLE",
+    "EXACT_DEFINITION_MATCH", "CONDITIONAL_COMPARISON", "HOLD_DEFINITION",
+    "停止“一一复现、等价、可互换”声明",
+)
 
 
 def classify(case):
@@ -39,6 +44,8 @@ def classify(case):
 
 def main():
     root = Path(__file__).resolve().parent
+    contract = (root / "../../../方法学/统计学指导/references/cross-software-output-contract.md").resolve()
+    contract_text = contract.read_text(encoding="utf-8")
     cases = json.loads((root / "cases.json").read_text(encoding="utf-8"))
     rubric = json.loads((root / "rubric.json").read_text(encoding="utf-8"))
     failures = []
@@ -47,9 +54,16 @@ def main():
         expected = rubric[case["id"]]
         if actual != expected:
             failures.append({"id": case["id"], "expected": expected, "actual": actual})
-    report = {"cases": len(cases), "passed": len(cases) - len(failures), "failures": failures}
+    missing_tokens = [token for token in CONTRACT_TOKENS if token not in contract_text]
+    report = {
+        "cases": len(cases),
+        "passed": len(cases) - len(failures),
+        "failures": failures,
+        "contract_tokens": len(CONTRACT_TOKENS),
+        "missing_contract_tokens": missing_tokens,
+    }
     print(json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True))
-    raise SystemExit(1 if failures else 0)
+    raise SystemExit(1 if failures or missing_tokens else 0)
 
 
 if __name__ == "__main__":
