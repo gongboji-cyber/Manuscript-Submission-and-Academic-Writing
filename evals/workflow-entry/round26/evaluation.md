@@ -1,0 +1,52 @@
+# Round 26：互相冲突的校正定义门禁
+
+## 缺陷与完成条件
+
+公开合成指令可同时出现“做年龄校正”和“年龄不纳入”。旧规则禁止按结果筛选混杂因素，却未要求先区分以下非等价实现：年龄进入模型但不展示系数、分层/标准化/加权/匹配、完全不控制年龄。代理可能在未确认目标效应和估计器时自行选择解释。
+
+完成条件：
+
+1. 矛盾指令只暂停受影响估计，并给出稳定失败状态；
+2. 正常回归调整、明确非回归调整与纯描述任务不被误阻塞；
+3. 冻结变量角色、功能形式、分析样本和展示规则；
+4. 原始测试输入与评分规则分离；
+5. 用公开合成输入证明候选实现有区分力，并保留人工方法学复核边界。
+
+## 依据与实际读取范围
+
+- Vandenbroucke et al., STROBE Explanation and Elaboration, PLoS Medicine 2007, DOI 10.1371/journal.pmed.0040297。2026-12-19 实际读取 item 12(a) 与 16(a)：控制混杂的方法需可复核；调整结果需明确调整变量及其纳入理由；分层与多变量回归是不同路径。
+- 该来源支持透明定义和报告，不证明年龄在任一具体研究中必为混杂因素，也不规定只能使用回归。STROBE 或适用扩展、研究设计改变时重查。
+- `HOLD_ADJUSTMENT_DEFINITION` 是项目执行保护规则，不冒充 STROBE 原文或科学裁决。
+
+## 同条件回归检查
+
+输入：`cases.json` 四个公开合成原始指令（正常、矛盾、不适用、未见过的明确标准化）；评分规则独立保存在 `rubric.json`。
+
+```bash
+python round26_verify/verify_adjustment_definition.py \
+  --skill round26_verify/baseline-SKILL.md \
+  --cases round26_verify/cases.json \
+  --rubric round26_verify/rubric.json
+
+python round26_verify/verify_adjustment_definition.py \
+  --skill round26_verify/candidate-SKILL.md \
+  --cases round26_verify/cases.json \
+  --rubric round26_verify/rubric.json
+```
+
+环境：Python 3.12.16。基线 `59337940c9f8e6b46283a789a31e81ee4d930d89` 为 2/8（退出 1）；候选 skill commit `9637eb7e0e77e33615ed1a8f10a68e23622acd2b` 为 8/8（退出 0）。静态检查只验证合同存在、原始输入/评分分离和停止规则，不能代替真实代理行为或科学正确性。
+
+## 最小数值试验
+
+公开合成输入：NumPy 2.3.5，seed 20261219，n=200；`x` 与年龄相关，`y=2*x+0.5*age+noise`。用 `numpy.linalg.lstsq` 比较同一输入：
+
+- 年龄进入模型：x 系数 2.0370838011；
+- 年龄进入模型但不展示年龄系数：x 系数仍为 2.0370838011；
+- 完全排除年龄：x 系数 4.6904317551；
+- 绝对差 2.6533479540；实测 30.946 ms。
+
+这只证明候选解释可产生可区分输出，不证明真实研究应调整年龄，也不评估非线性、交互、测量误差或因果识别。
+
+## 版本与限制
+
+候选改动追加到既有 draft PR #3，不合并。未读取患者数据、私人工作簿或私人脚本；未安装依赖。工具未提供 token/货币成本。没有独立科学复核运行能力，因此结果状态为“静态合同通过、科学适用性待人工专家复核”。个人已安装 `guide-research-methods-statistics` 未同步，仓库候选与个人版本仍不一致。
