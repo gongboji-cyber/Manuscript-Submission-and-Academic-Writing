@@ -1,0 +1,77 @@
+{
+  "schema_version": "1.0",
+  "run_date": "2026-12-19",
+  "environment": {
+    "python": "3.12.16",
+    "numpy": "2.3.5",
+    "executor": "local workspace"
+  },
+  "baseline": {
+    "ref": "59337940c9f8e6b46283a789a31e81ee4d930d89",
+    "command": "python round26_verify/verify_adjustment_definition.py --skill round26_verify/baseline-SKILL.md --cases round26_verify/cases.json --rubric round26_verify/rubric.json",
+    "exit_code": 1,
+    "passed": 2,
+    "total": 8,
+    "wall_time_seconds": 0.000052997
+  },
+  "candidate": {
+    "skill_commit": "9637eb7e0e77e33615ed1a8f10a68e23622acd2b",
+    "command": "python round26_verify/verify_adjustment_definition.py --skill round26_verify/candidate-SKILL.md --cases round26_verify/cases.json --rubric round26_verify/rubric.json",
+    "exit_code": 0,
+    "passed": 8,
+    "total": 8,
+    "wall_time_seconds": 0.000043717
+  },
+  "minimum_experiment": {
+    "input": "public synthetic n=200; seed=20261219; y=2*x+0.5*age+noise; x correlated with age",
+    "command": "python -c <NumPy least-squares script recorded in evaluation.md>",
+    "x_coefficient_full_model": 2.0370838010584116,
+    "x_coefficient_full_model_age_hidden": 2.0370838010584116,
+    "x_coefficient_age_excluded": 4.69043175507196,
+    "absolute_difference": 2.6533479540135483,
+    "elapsed_ms": 30.946
+  },
+  "boundaries": [
+    "Static checks verify presence and separation of workflow contracts, not agent behavior.",
+    "The synthetic example demonstrates distinguishability, not that age is a confounder in any real study.",
+    "No private workbook, patient data, or private script was read.",
+    "No independent scientific reviewer run was available; human methodological review remains pending.",
+    "Tool did not provide token or monetary cost."
+  ],
+  "regression": {
+    "round25_replay_bug": {
+      "baseline_commit": "59337940c9f8e6b46283a789a31e81ee4d930d89",
+      "command": "python evals/workflow-entry/round25/verify_result_provenance.py",
+      "exit_code": 1,
+      "failure": "FileNotFoundError: round25/cross-software-output-contract.md",
+      "wall_time_seconds": 0.000049525,
+      "fix_commit": "a0802062507a2383537827ec06945feb3fc0b373"
+    },
+    "current_head_checks": [
+      {
+        "round": 22,
+        "exit_code": 0,
+        "passed": "7/7",
+        "wall_time_seconds": 0.110692739
+      },
+      {
+        "round": 23,
+        "exit_code": 0,
+        "passed": "5/5 cases + 7/7 tokens",
+        "wall_time_seconds": 0.018229697
+      },
+      {
+        "round": 24,
+        "exit_code": 0,
+        "passed": "5/5 cases + 8/8 tokens",
+        "wall_time_seconds": 0.000045189
+      },
+      {
+        "round": 25,
+        "exit_code": 0,
+        "passed": "5/5 cases + 7/7 tokens",
+        "wall_time_seconds": 0.000051085
+      }
+    ]
+  }
+}
