@@ -23,7 +23,7 @@ def decide(case):
 
 cases = json.loads((ROOT / "cases.json").read_text(encoding="utf-8"))
 rubric = json.loads((ROOT / "rubric.json").read_text(encoding="utf-8"))
-contract = (ROOT / "cross-software-output-contract.md").read_text(encoding="utf-8")
+contract = (ROOT / "../../../方法学/统计学指导/references/cross-software-output-contract.md").resolve().read_text(encoding="utf-8")
 decisions = {case["id"]: decide(case) for case in cases}
 missing = [token for token in TOKENS if token not in contract]
 assert decisions == rubric, {"observed": decisions, "expected": rubric}
