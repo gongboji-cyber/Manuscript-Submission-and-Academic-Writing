@@ -37,5 +37,41 @@
     "No private workbook, patient data, or private script was read.",
     "No independent scientific reviewer run was available; human methodological review remains pending.",
     "Tool did not provide token or monetary cost."
-  ]
+  ],
+  "regression": {
+    "round25_replay_bug": {
+      "baseline_commit": "59337940c9f8e6b46283a789a31e81ee4d930d89",
+      "command": "python evals/workflow-entry/round25/verify_result_provenance.py",
+      "exit_code": 1,
+      "failure": "FileNotFoundError: round25/cross-software-output-contract.md",
+      "wall_time_seconds": 0.000049525,
+      "fix_commit": "a0802062507a2383537827ec06945feb3fc0b373"
+    },
+    "current_head_checks": [
+      {
+        "round": 22,
+        "exit_code": 0,
+        "passed": "7/7",
+        "wall_time_seconds": 0.110692739
+      },
+      {
+        "round": 23,
+        "exit_code": 0,
+        "passed": "5/5 cases + 7/7 tokens",
+        "wall_time_seconds": 0.018229697
+      },
+      {
+        "round": 24,
+        "exit_code": 0,
+        "passed": "5/5 cases + 8/8 tokens",
+        "wall_time_seconds": 0.000045189
+      },
+      {
+        "round": 25,
+        "exit_code": 0,
+        "passed": "5/5 cases + 7/7 tokens",
+        "wall_time_seconds": 0.000051085
+      }
+    ]
+  }
 }
