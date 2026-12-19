@@ -47,6 +47,19 @@ python round26_verify/verify_adjustment_definition.py \
 
 这只证明候选解释可产生可区分输出，不证明真实研究应调整年龄，也不评估非线性、交互、测量误差或因果识别。
 
+## 既有回归脚本重放
+
+Round 25 的仓库脚本原先读取不存在的同目录文件 `round25/cross-software-output-contract.md`。在相同 Python 3.12.16 环境直接重放，退出 1，抛出 `FileNotFoundError`；这说明先前的“通过”记录不能证明仓库脚本可独立重放。commit `a0802062507a2383537827ec06945feb3fc0b373` 仅把路径改为实际共享合同 `方法学/统计学指导/references/cross-software-output-contract.md`，不改变判定逻辑。
+
+修复后在候选头部实际重放：
+
+- Round 22：7/7，退出 0；
+- Round 23：5/5 案例及 7/7 合同标记，退出 0；
+- Round 24：5/5 案例及 8/8 合同标记，退出 0；
+- Round 25：5/5 案例及 7/7 合同标记，退出 0。
+
+原始退出码、墙钟时间和结果保存在 `static-verification.json`。这些是确定性脚本回归，不是独立科学复核。
+
 ## 版本与限制
 
 候选改动追加到既有 draft PR #3，不合并。未读取患者数据、私人工作簿或私人脚本；未安装依赖。工具未提供 token/货币成本。没有独立科学复核运行能力，因此结果状态为“静态合同通过、科学适用性待人工专家复核”。个人已安装 `guide-research-methods-statistics` 未同步，仓库候选与个人版本仍不一致。
