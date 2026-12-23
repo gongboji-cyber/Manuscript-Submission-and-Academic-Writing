@@ -22,17 +22,29 @@
 
 输入：`cases.json` 四个公开合成原始指令（正常、矛盾、不适用、未见过的明确标准化）；评分规则独立保存在 `rubric.json`。
 
-```bash
-python round26_verify/verify_adjustment_definition.py \
-  --skill round26_verify/baseline-SKILL.md \
-  --cases round26_verify/cases.json \
-  --rubric round26_verify/rubric.json
+从包含 Round 26 评测文件的候选分支仓库根目录运行。两份入口取自固定 Git 提交，不使用当前个人安装或上轮的临时目录；浅克隆须先通过已配置的远端取得对应历史对象。
 
-python round26_verify/verify_adjustment_definition.py \
-  --skill round26_verify/candidate-SKILL.md \
-  --cases round26_verify/cases.json \
-  --rubric round26_verify/rubric.json
+```bash
+round26_replay="$(mktemp -d)" &&
+git show '59337940c9f8e6b46283a789a31e81ee4d930d89:方法学/统计学指导/SKILL.md' > "$round26_replay/baseline.md" &&
+git show '9637eb7e0e77e33615ed1a8f10a68e23622acd2b:方法学/统计学指导/SKILL.md' > "$round26_replay/candidate.md"
 ```
+
+仅在上面的提取命令成功后运行以下检查。基线退出 1 是预期结果，分开执行，不能用 `&&` 将候选检查接在基线检查之后。
+
+```bash
+round26_eval=evals/workflow-entry/round26
+python -B "$round26_eval/verify_adjustment_definition.py" \
+  --skill "$round26_replay/baseline.md" \
+  --cases "$round26_eval/cases.json" --rubric "$round26_eval/rubric.json"
+printf 'baseline exit=%s\n' "$?"
+python -B "$round26_eval/verify_adjustment_definition.py" \
+  --skill "$round26_replay/candidate.md" \
+  --cases "$round26_eval/cases.json" --rubric "$round26_eval/rubric.json"
+printf 'candidate exit=%s\n' "$?"
+```
+
+2026-12-24 重放：旧命令因 `round26_verify/` 不存在退出 2。本地缺少两份历史提交对象，通过 GitHub 按固定提交读取入口文件并核对 Git blob（基线 `958b99f`、候选 `17abe5e`），用仓库内的校验器和同一批合成输入/评分文件复跑，结果分别为 2/8（退出 1）与 8/8（退出 0）。本次没有从本地历史执行上述 `git show` 提取步骤。
 
 环境：Python 3.12.16。基线 `59337940c9f8e6b46283a789a31e81ee4d930d89` 为 2/8（退出 1）；候选 skill commit `9637eb7e0e77e33615ed1a8f10a68e23622acd2b` 为 8/8（退出 0）。静态检查只验证合同存在、原始输入/评分分离和停止规则，不能代替真实代理行为或科学正确性。
 
