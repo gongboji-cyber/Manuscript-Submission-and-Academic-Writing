@@ -16,6 +16,8 @@ case_ids=[row["id"] for row in raw_cases if isinstance(row,dict)
           and row["id"].strip() and isinstance(row["input"],str) and row["input"].strip()]
 criterion_case_ids=[row.get("case_id") for row in criteria if isinstance(row,dict)
                     and isinstance(row.get("case_id"),str)]
+criterion_ids=[row["id"] for row in criteria if isinstance(row,dict)
+               and isinstance(row.get("id"),str) and row["id"].strip()]
 checks={
  "hold_token":"HOLD_ADJUSTMENT_DEFINITION" in skill,
  "contradiction_gate":"同时要求“调整/校正某变量”又要求该变量“不纳入”" in skill,
@@ -26,7 +28,7 @@ checks={
  "four_raw_cases":len(raw_cases)==len(case_ids)==len(set(case_ids))==4 and "all" not in case_ids,
  # Check the declared separation and mapping, not the executor's actual visibility.
  "rubric_separate":rubric.get("separation")=="rubric is not provided to the executor"
-     and len(criteria)==len(criterion_case_ids)==5
+     and len(criteria)==len(criterion_case_ids)==len(criterion_ids)==len(set(criterion_ids))==5
      and set(criterion_case_ids)==set(case_ids)|{"all"},
 }
 print(json.dumps({"checks":checks,"passed":sum(checks.values()),"total":len(checks)},ensure_ascii=False,indent=2))

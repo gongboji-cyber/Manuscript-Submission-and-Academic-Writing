@@ -48,6 +48,16 @@ class FixtureIntegrityTests(unittest.TestCase):
         next(row for row in rubric["criteria"] if row["case_id"] != "all")["case_id"] = "A99"
         self.assertFalse(self.check(rubric=rubric)["rubric_separate"])
 
+    def test_repeated_rubric_criterion_id(self):
+        rubric = copy.deepcopy(self.rubric)
+        rubric["criteria"][-1]["id"] = rubric["criteria"][0]["id"]
+        self.assertFalse(self.check(rubric=rubric)["rubric_separate"])
+
+    def test_missing_rubric_criterion_id(self):
+        rubric = copy.deepcopy(self.rubric)
+        del rubric["criteria"][0]["id"]
+        self.assertFalse(self.check(rubric=rubric)["rubric_separate"])
+
     def test_raw_prompt_has_expected_answer_field(self):
         cases = copy.deepcopy(self.cases)
         cases["cases"][0]["expected"] = "synthetic answer"
