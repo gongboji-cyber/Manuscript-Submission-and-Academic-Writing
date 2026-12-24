@@ -8,8 +8,9 @@ from pathlib import Path
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[3])
+    parser = argparse.ArgumentParser(description="Replay the frozen Round 10 snapshot checks, not current branch acceptance.")
+    parser.add_argument("--root", type=Path, required=True,
+                        help="Path to the pinned Round 10 baseline or candidate snapshot (see evaluation.md).")
     args = parser.parse_args()
     root = args.root.resolve()
 
