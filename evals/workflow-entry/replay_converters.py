@@ -5,6 +5,7 @@ This does not rerun a model or validate medical/statistical conclusions.
 """
 import csv
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -22,10 +23,13 @@ def replay(variant, directory):
     for name in ("convert_unitrows.py", check):
         shutil.copyfile(ROOT / "results" / variant / name, output / name)
     commands = []
+    # Historical checks use assert, including in nested Python processes.
+    env = os.environ.copy()
+    env.pop("PYTHONOPTIMIZE", None)
 
     def run(args):
         command = [sys.executable, "-B", *map(str, args)]
-        process = subprocess.run(command, text=True, capture_output=True, timeout=30)
+        process = subprocess.run(command, text=True, capture_output=True, timeout=30, env=env)
         commands.append(dict(argv=command, exit_code=process.returncode,
                              stdout=process.stdout, stderr=process.stderr))
         return process
