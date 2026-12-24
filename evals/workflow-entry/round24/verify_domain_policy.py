@@ -3,6 +3,7 @@
 
 import json
 import math
+from collections import Counter
 from pathlib import Path
 
 
@@ -50,14 +51,26 @@ def main():
     contract = (root / "../../../方法学/统计学指导/references/threshold-contract.md").resolve().read_text(encoding="utf-8")
     cases = json.loads((root / "cases.json").read_text(encoding="utf-8"))
     rubric = json.loads((root / "rubric.json").read_text(encoding="utf-8"))
+    ids = Counter(case["id"] for case in cases)
+    fixture_errors = {
+        "empty": not cases,
+        "duplicate_ids": sorted(case_id for case_id, count in ids.items() if count > 1),
+        "missing_case_ids": sorted(rubric.keys() - ids.keys()),
+        "missing_rubric_ids": sorted(ids.keys() - rubric.keys()),
+    }
+    invalid_fixture = any(fixture_errors.values())
     failures = []
-    for case in cases:
-        actual = evaluate(case)
-        if actual != rubric[case["id"]]:
-            failures.append({"id":case["id"],"expected":rubric[case["id"]],"actual":actual})
+    passed = 0
+    if not invalid_fixture:
+        for case in cases:
+            actual = evaluate(case)
+            if actual != rubric[case["id"]]:
+                failures.append({"id":case["id"],"expected":rubric[case["id"]],"actual":actual})
+            else:
+                passed += 1
     missing = [token for token in TOKENS if token not in contract]
-    print(json.dumps({"cases":len(cases),"passed":len(cases)-len(failures),"failures":failures,"contract_tokens":len(TOKENS),"missing_contract_tokens":missing},ensure_ascii=False,indent=2,sort_keys=True))
-    raise SystemExit(1 if failures or missing else 0)
+    print(json.dumps({"cases":len(cases),"passed":passed,"failures":failures,"fixture_errors":fixture_errors,"contract_tokens":len(TOKENS),"missing_contract_tokens":missing},ensure_ascii=False,indent=2,sort_keys=True))
+    raise SystemExit(1 if invalid_fixture or failures or missing else 0)
 
 
 if __name__ == "__main__":

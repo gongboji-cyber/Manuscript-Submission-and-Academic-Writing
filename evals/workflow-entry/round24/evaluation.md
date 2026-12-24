@@ -19,3 +19,18 @@ python -B evals/workflow-entry/round24/verify_domain_policy.py
 Observed on 2026-12-14: exit 0; 5/5 case decisions passed; 8/8 required contract tokens present; shell built-in elapsed time 0.055 s. The environment did not expose model-token, monetary-call or comparable agent-run cost.
 
 This deterministic check validates contract presence and synthetic routing only. It does not establish a universal HU lower bound, identify a vendor algorithm, reproduce clinical Perc15, compare agent behavior or certify scientific validity. An independent imaging-methods reviewer must decide the admissible domain and primary policy for each intended use.
+
+## 2026-12-24: fixture coverage regression
+
+At baseline `7bfe326fda04438812f7f4cee72b19883a801abd` the verifier iterates the cases supplied without comparing their IDs to the rubric's coverage. A missing case, a repeated case or two empty fixtures can thus produce exit 0. The repair requires nonempty cases and a one-to-one correspondence with the rubric; invalid coverage emits `fixture_errors`, reports zero passed, and exits 1. Existing calculation, original fixtures, and contract are unchanged. The check is for this paired synthetic fixture and must be rerun when either file or the verifier changes; it does not establish that a revised rubric covers the right scientific questions.
+
+Replay: `python -E -B evals/workflow-entry/round24/test_verify_domain_policy.py -v` under CPython 3.12.16, standard library only. The same runner uses isolated temporary fixtures and the same contract in both versions. The original fixture contains the normal, boundary, non-applicable and unknown-policy cases; the test mutates only temporary copies.
+
+| Scenario | Baseline child exit / reported passes | Candidate child exit / reported passes |
+|---|---|---|
+| Frozen original | 0 / 5 | 0 / 5 |
+| Remove unknown-policy case, retain rubric | 0 / 4 | 1 / 0 |
+| Repeat normal case ID | 0 / 6 | 1 / 0 |
+| Empty case list and matching empty rubric | 0 / 0 | 1 / 0 |
+
+Raw test summary: baseline `FAILED (failures=3)`, exit 1; candidate `OK`, exit 0. Mechanical scenarios meeting expectations: 1/4 → 4/4. The baseline child reports on the three invalid inputs all included `"failures": []` and `"missing_contract_tokens": []`. One wall-clock observation per suite (0.343 s and 0.298 s respectively) is not evidence of an efficiency change. No independent agent behavior or scientific review was run.
