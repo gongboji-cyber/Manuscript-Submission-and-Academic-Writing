@@ -22,7 +22,7 @@ def classify(case):
     else:
         implementation = "NOT_IMPLEMENTED"
 
-    if any(source.get(key) is None for key in REQUIRED):
+    if any(record.get(key) is None for record in (source, local) for key in REQUIRED):
         comparability = "HOLD_DEFINITION"
     elif any(source.get(key) != local.get(key) for key in ("measurand", "unit", "roi", "aggregation", "method")):
         comparability = "HOLD_DEFINITION"
