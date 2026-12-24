@@ -59,6 +59,60 @@ printf 'candidate exit=%s\n' "$?"
 
 这只证明候选解释可产生可区分输出，不证明真实研究应调整年龄，也不评估非线性、交互、测量误差或因果识别。
 
+### 2026-12-24：独立可运行的合成机制检查（不是原试验重放）
+
+历史试验的完整生成脚本未留档，以上数值仅作为历史记录。以下新检查不复用或替代原始数据，用四行确定性合成输入，对比同一模型只隐藏协变量系数、实际移除相关协变量，以及移除正交协变量的反例。
+
+- 实跑脚本：[verify_adjustment_numeric.py](verify_adjustment_numeric.py)，代码提交 `d03b41eb1d5f293fa9308afd0920fe070cfb64e3`，blob `8a4bc11886c0c8fd0950f6a0263ef19a73fe8b62`；从 GitHub 固定提交取回并核对本地 blob。
+- 命令（仓库根目录）：`python -B evals/workflow-entry/round26/verify_adjustment_numeric.py`；Python 3.12.16／NumPy 2.3.5，退出 0，3/3 断言成立。
+- 实现依据见脚本中的 NumPy 2.3 官方 `lstsq` 参数、秩及返回值说明；设计、输入、求解器或秩判定改变时重查。此处不验证真实协变量选择、代理分流或科学正确性，不比较效率，未测 token/费用。
+
+原始标准输出：
+
+```json
+{
+  "python": "3.12.16",
+  "numpy": "2.3.5",
+  "correlated": {
+    "full": {
+      "intercept": 0.0,
+      "x": 2.000000000000001,
+      "covariate": 0.5000000000000004
+    },
+    "same_fit_covariate_hidden": {
+      "intercept": 0.0,
+      "x": 2.000000000000001
+    },
+    "covariate_excluded": {
+      "intercept": 0.0,
+      "x": 2.500000000000001
+    },
+    "x_difference": 0.5
+  },
+  "orthogonal": {
+    "full": {
+      "intercept": 0.0,
+      "x": 2.0000000000000004,
+      "covariate": 0.5
+    },
+    "same_fit_covariate_hidden": {
+      "intercept": 0.0,
+      "x": 2.0000000000000004
+    },
+    "covariate_excluded": {
+      "intercept": 0.0,
+      "x": 2.0000000000000004
+    },
+    "x_difference": 0.0
+  },
+  "checks": {
+    "display_only_invariant": true,
+    "correlated_omission_changes_x": true,
+    "orthogonal_omission_preserves_x": true
+  }
+}
+```
+
 ## 既有回归脚本重放
 
 Round 25 的仓库脚本原先读取不存在的同目录文件 `round25/cross-software-output-contract.md`。在相同 Python 3.12.16 环境直接重放，退出 1，抛出 `FileNotFoundError`；这说明先前的“通过”记录不能证明仓库脚本可独立重放。commit `a0802062507a2383537827ec06945feb3fc0b373` 仅把路径改为实际共享合同 `方法学/统计学指导/references/cross-software-output-contract.md`，不改变判定逻辑。
