@@ -7,12 +7,14 @@ TOKENS = [
     "输出生成时点", "HOLD_RESULT_PROVENANCE", "MANUAL_EDITED_NOT_RECOMPUTED",
 ]
 
+COMPARABLE_STATES = {"AUTO_UNREVIEWED", "CONFIRMED_UNCHANGED", "MANUAL_EDITED_RECOMPUTED"}
+
 
 def decide(case):
     if case["field_type"] != "numeric" or case["definition"] == "not_applicable":
         return "NOT_APPLICABLE"
     states = {case["source_state"], case["local_state"]}
-    if "UNKNOWN_RESULT_PROVENANCE" in states or "MANUAL_EDITED_NOT_RECOMPUTED" in states:
+    if not states <= COMPARABLE_STATES:
         return "HOLD_RESULT_PROVENANCE"
     if case.get("comparison_question") == "effect_of_manual_editing":
         return "CONDITIONAL_COMPARISON"

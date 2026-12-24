@@ -21,7 +21,22 @@ class ProvenanceReplay(unittest.TestCase):
                 shutil.copyfile(HERE / name, run_dir / name)
             (root / CONTRACT).parent.mkdir(parents=True)
             shutil.copyfile(HERE.parents[2] / CONTRACT, root / CONTRACT)
-            if change == "rubric":
+            if change in {"unknown_state", "null_state"}:
+                cases_path = run_dir / "cases.json"
+                rows = json.loads(cases_path.read_text(encoding="utf-8"))
+                rubric_path = run_dir / "rubric.json"
+                expected = json.loads(rubric_path.read_text(encoding="utf-8"))
+                if change == "unknown_state":
+                    row = dict(next(case for case in rows if case["id"] == "P01"))
+                    row["source_state"] = row["local_state"] = "UNRECOGNIZED"
+                else:
+                    row = dict(next(case for case in rows if case["id"] == "P05"))
+                    row["local_state"] = None
+                row["id"] = "synthetic_invalid_state"
+                cases_path.write_text(json.dumps([*rows, row]), encoding="utf-8")
+                expected[row["id"]] = "HOLD_RESULT_PROVENANCE"
+                rubric_path.write_text(json.dumps(expected), encoding="utf-8")
+            elif change == "rubric":
                 rubric = run_dir / "rubric.json"
                 data = json.loads(rubric.read_text(encoding="utf-8"))
                 data[next(iter(data))] = "NOT_A_MATCH"
@@ -43,6 +58,11 @@ class ProvenanceReplay(unittest.TestCase):
                         self.assertEqual(result.returncode, 0, result.stderr)
                         self.assertEqual(json.loads(result.stdout)["cases_passed"], 5)
                         self.assertEqual(json.loads(result.stdout)["tokens_present"], 7)
+                    elif change in {"unknown_state", "null_state"}:
+                        self.assertEqual(result.returncode, 0, result.stderr)
+                        report = json.loads(result.stdout)
+                        self.assertEqual(report["cases_passed"], 6)
+                        self.assertEqual(report["decisions"]["synthetic_invalid_state"], "HOLD_RESULT_PROVENANCE")
                     else:
                         self.assertNotEqual(result.returncode, 0, result.stdout)
                         self.assertEqual(result.stdout, "")
@@ -51,6 +71,12 @@ class ProvenanceReplay(unittest.TestCase):
 
     def test_original(self):
         self.check_replay(None)
+
+    def test_unrecognized_matching_states_hold(self):
+        self.check_replay("unknown_state")
+
+    def test_null_state_holds_despite_named_comparison(self):
+        self.check_replay("null_state")
 
     def test_rubric_mismatch(self):
         self.check_replay("rubric")
