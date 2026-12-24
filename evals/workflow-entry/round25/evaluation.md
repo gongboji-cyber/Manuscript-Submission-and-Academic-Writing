@@ -21,3 +21,23 @@ python -B evals/workflow-entry/round25/verify_result_provenance.py
 Acceptance requires 5/5 routing decisions and 7/7 frozen contract tokens. This deterministic check does not compare agent behavior, validate vendor algorithms, reproduce clinical measurements or certify scientific correctness. A domain reviewer must still confirm the mapping from actual software logs/UI states to the generic audit states.
 
 Observed with Python 3.12.16 on 2026-12-15: exit 0; 5/5 routing decisions matched; 7/7 tokens present; shell built-in elapsed time 0.040 s. `/usr/bin/time` was absent (exit 127), so no dependency was installed. The pre-change blob `bd94e1ae97e81b222aaf1cefb26f428f41b23b26` contained 0/7 frozen tokens. The environment did not expose model-token, monetary-call or comparable agent-run cost.
+
+## 2026-12-24：优化模式下的验收脚本回归
+
+基线 `d8e5324e14e6519fade4869d5d0100e22133e6a7` 的两个验收条件使用 Python 语句 `assert`。阅读 [Python 3.12.16 语言参考 §7.3](https://docs.python.org/3.12/reference/simple_stmts.html#the-assert-statement) 的 `__debug__` 等价式和优化说明，确认 CPython 在 `-O` 下不生成断言代码；解释器、启动选项或校验实现改变时重查。候选以显式失败分支替换这两个断言，不更改路由、原始夹具或合同，且保留原有成功输出。通过条件：原始夹具两种模式均退出 0；评分不符或合同缺少标记时，两种模式均非零退出、不打印成功计数，并提供失败信息。
+
+命令（仓库根目录）：`python -B evals/workflow-entry/round25/test_verify_result_provenance.py -v`。同一测试、CPython 3.12.16、同一公开合成夹具，各自复制到临时目录；每组子进程分别使用 `-E -B` 与 `-E -B -O`，避免从外部环境继承 Python 选项。评分标准独立于 cases.json，测试只在临时副本中注入错误。
+
+| 输入 | 基线默认 / -O 退出码 | 候选默认 / -O 退出码 |
+|---|---|---|
+| 未改动夹具 | 0 / 0 | 0 / 0 |
+| 单个预期路由改为不匹配值 | 1 / 0（误报通过） | 1 / 1 |
+| 缺少一个合同标记 | 1 / 0（误报通过） | 1 / 1 |
+
+运行输出中的关键原文（基线两项各出现一次）：
+
+~~~text
+AssertionError: 0 == 0 : {"cases_passed": 5, "decisions": {"P01": "EXACT_DEFINITION_MATCH", "P02": "HOLD_RESULT_PROVENANCE", "P03": "HOLD_RESULT_PROVENANCE", "P04": "NOT_APPLICABLE", "P05": "CONDITIONAL_COMPARISON"}, "tokens_present": 7}
+~~~
+
+外层测试基线退出 1（默认与优化共 4/6 个子场景符合预期，墙钟 0.691 s），候选退出 0（6/6，0.646 s）。单次耗时只用于重放记录，不支持效率变化结论。未运行代理行为对照、未提供模型用量，不证明科学正确性。
