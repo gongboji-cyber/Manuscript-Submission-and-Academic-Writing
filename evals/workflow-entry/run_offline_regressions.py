@@ -6,6 +6,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 GROUPS = (
+    ("evals/workflow-entry", "test_run_offline_regressions.py"),
     ("evals/workflow-entry", "test_replay_converters.py"),
     *((f"evals/workflow-entry/round{n}", "test_*.py") for n in range(22, 27)),
     ("research-topic-selection/tests", "test_validate_gate_ledger.py"),

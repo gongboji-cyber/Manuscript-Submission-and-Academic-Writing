@@ -19,3 +19,16 @@ Input snapshot `e3cf5ff34b94a55a6cfc416ad66db23e366a9a1a`: all 35 test/support f
 At `259ed24e4b3ee701cbc3401e823a4e4c3d3c8e37`, a discovered group consisting entirely of skipped tests exited 0. The runner now tracks top-level tests that start and are not themselves skipped. A skipped subtest does not erase execution of its parent. This leaves ordinary failure and partial-skip behavior unchanged; it does not measure which assertions an executed test reached. Recheck after changing test loading or result reporting.
 
 Replay: `python -E -B evals/workflow-entry/test_run_offline_regressions.py -v`. CPython 3.12.16; independent temporary synthetic test groups, same input and expectations for both runners. Fully executed, mixed run/skip, skipped subtest with an executed parent, and empty groups behaved as expected for both. All-skipped group: baseline exited 0 with `OK (skipped=1)`; candidate exited 1 with `ERROR: no non-skipped tests ran`. Expected outcomes 4/5 → 5/5; outer test 1 → 0 exit code. Single wall-clock samples 0.654 s / 0.506 s do not establish an efficiency change. The revised runner also replayed the existing seven groups (26 tests) against the previously retrieved pinned support files, all OK. This is technical regression only, with no independent agent behavior or scientific evaluation.
+
+## 2026-12-26: run the runner's self-test by default
+
+Baseline `44a9897c0f7e26a8334fce37483176f8165e9714` required a separate command for its all-skipped regression, so the maintained entry point could stay green if that guard disappeared. Add the existing self-test as an explicit group; its harness overrides the group list with a single temporary synthetic group, so it does not recurse. No test inputs or expected outcomes changed.
+
+Run the command above in separately reconstructed directories on CPython 3.12.16 with identical blob-verified baseline support files. For the fault-injection replay only, remove the `if not result.started:` check and its `raise SystemExit` line from both versions:
+
+| Runner | Unmodified guard | Guard removed (synthetic fault injection) |
+| --- | --- | --- |
+| Baseline | Seven groups, 26 tests; exit 0 | Seven groups, 26 tests; exit 0 |
+| Candidate | Eight groups, 27 tests; exit 0 | Other seven groups remained green; self-test surfaced `AssertionError: 0 != 1` for the all-skipped case; entry point exited 1 |
+
+Single concurrent wall-clock samples for the unmodified runs: 5.853 / 6.376 s; not an efficiency benchmark. No model calls, scientific reassessment or Word/figure rendering. Recheck the fault injection if group registration or skip handling changes.
