@@ -36,6 +36,12 @@ class ProvenanceReplay(unittest.TestCase):
                 cases_path.write_text(json.dumps([*rows, row]), encoding="utf-8")
                 expected[row["id"]] = "HOLD_RESULT_PROVENANCE"
                 rubric_path.write_text(json.dumps(expected), encoding="utf-8")
+            elif change == "duplicate_ids":
+                cases = run_dir / "cases.json"
+                rows = json.loads(cases.read_text(encoding="utf-8"))
+                original = next(case for case in rows if case["id"] == "P01")
+                conflict = dict(original, local_state="UNKNOWN_RESULT_PROVENANCE")
+                cases.write_text(json.dumps([conflict, *rows]), encoding="utf-8")
             elif change == "rubric":
                 rubric = run_dir / "rubric.json"
                 data = json.loads(rubric.read_text(encoding="utf-8"))
@@ -66,7 +72,11 @@ class ProvenanceReplay(unittest.TestCase):
                     else:
                         self.assertNotEqual(result.returncode, 0, result.stdout)
                         self.assertEqual(result.stdout, "")
-                        marker = "NOT_A_MATCH" if change == "rubric" else "HOLD_RESULT_PROVENANCE"
+                        marker = {
+                            "duplicate_ids": '"duplicate_ids": ["P01"]',
+                            "rubric": "NOT_A_MATCH",
+                            "contract": "HOLD_RESULT_PROVENANCE",
+                        }[change]
                         self.assertIn(marker, result.stderr)
 
     def test_original(self):
@@ -80,6 +90,9 @@ class ProvenanceReplay(unittest.TestCase):
 
     def test_rubric_mismatch(self):
         self.check_replay("rubric")
+
+    def test_duplicate_case_id_cannot_hide_a_conflicting_row(self):
+        self.check_replay("duplicate_ids")
 
     def test_contract_token_missing(self):
         self.check_replay("contract")

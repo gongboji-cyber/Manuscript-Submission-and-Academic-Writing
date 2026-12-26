@@ -32,3 +32,11 @@ Run the command above in separately reconstructed directories on CPython 3.12.16
 | Candidate | Eight groups, 27 tests; exit 0 | Other seven groups remained green; self-test surfaced `AssertionError: 0 != 1` for the all-skipped case; entry point exited 1 |
 
 Single concurrent wall-clock samples for the unmodified runs: 5.853 / 6.376 s; not an efficiency benchmark. No model calls, scientific reassessment or Word/figure rendering. Recheck the fault injection if group registration or skip handling changes.
+
+## 2026-12-27: reject conflicting duplicate Round 25 case IDs
+
+Baseline `6b5500c30819632433c6c9cca61d9dea41a6e843` keyed decisions by case ID before comparison with the rubric. A synthetic copy of P01 with unknown local provenance, inserted before the original P01, disappeared from the decision map: the verifier exited 0 and printed `"cases_passed": 5` and `"P01": "EXACT_DEFINITION_MATCH"` despite six input rows. Reject repeated input IDs before comparing decisions; preserve the frozen inputs, rubric and decision rules. This covers duplicate IDs across case rows, not duplicate keys inside raw JSON objects or whether the rubric is scientifically correct.
+
+Source: [Python 3.12.16 language reference, §6.2.7 Dictionary displays](https://docs.python.org/3.12/reference/expressions.html#dictionary-displays), specifically the dictionary-comprehension insertion and duplicate-key behavior. Recheck if case loading or indexing changes.
+
+Replayed `python3 -E -B evals/workflow-entry/run_offline_regressions.py` under CPython 3.12.16 in two isolated trees, with the same new synthetic regression test added to both. Baseline verifier gave the false pass in both default and `-O` modes (outer suite exit 1, two failing subtests). Candidate verifier reported `{"duplicate_ids": ["P01"]}` to stderr, no success stdout, and exited nonzero in both modes; outer suite exit 0. Existing normal, unknown/null provenance, not-applicable fixture, rubric mismatch and missing token checks remained unchanged. The seven other groups passed in both trees. Single concurrent wall times were 3.227 s and 3.238 s; not an efficiency measurement. No model calls or independent scientific review.
