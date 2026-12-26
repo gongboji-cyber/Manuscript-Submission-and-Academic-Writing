@@ -1,0 +1,15 @@
+# Offline workflow regression replay — 2026-12-26
+
+From the repository root run:
+
+```bash
+python -E -B evals/workflow-entry/run_offline_regressions.py
+```
+
+The previous ad hoc `python -E -B -m unittest discover -s evals/workflow-entry -v` exits 0 with only the top-level converter test; it does not enter the non-package Round 22–26 directories. The new entry point explicitly starts seven separate test groups: converters, each of Round 22–26, and the topic-selection gate ledger. Missing and empty groups fail the run. Existing tests, evaluation inputs and scoring are unchanged. This is a maintained subset, not a replacement for historical snapshot checks, optional numerical experiments, Word rendering, or independent model evaluation. Update the explicit group list when the maintained suites are changed.
+
+Source: [Python 3.12.16 unittest documentation, Test Discovery](https://docs.python.org/3.12/library/unittest.html#test-discovery), read discovery options and the Python 3.11 change on regular vs namespace packages. Recheck on interpreter/discovery changes.
+
+## Observed replay
+
+Input snapshot `e3cf5ff34b94a55a6cfc416ad66db23e366a9a1a`: all 35 test/support files were retrieved by commit and matched the tree's blob IDs. Commands ran in an isolated reconstructed directory under CPython 3.12.16, standard library only. Baseline raw summary: `Ran 1 test`, `OK`, exit 0 (3.557 s). New runner group counts: 1, 1, 1, 1, 5, 6, 11; each `OK`, exit 0 (5.140 s). This is expanded execution coverage (1 → 26 unittest tests), not a comparison of pass rates or efficiency. A separate injection of one missing and one empty directory produced `ERROR: missing test directory missing`, `ERROR: no tests found`, `Failed or empty groups: missing, empty`, exit 1. No new model calls, test dependencies, or scientific review.
