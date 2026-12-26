@@ -17,8 +17,24 @@ import unittest
 suite = unittest.TestLoader().discover(sys.argv[1], pattern=sys.argv[2])
 if not suite.countTestCases():
     raise SystemExit("ERROR: no tests found")
-result = unittest.TextTestRunner(verbosity=2).run(suite)
-raise SystemExit(0 if result.wasSuccessful() and result.testsRun else 1)
+class CoverageResult(unittest.TextTestResult):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.started = set()
+
+    def startTest(self, test):
+        self.started.add(id(test))
+        super().startTest(test)
+
+    def addSkip(self, test, reason):
+        self.started.discard(id(test))
+        super().addSkip(test, reason)
+
+
+result = unittest.TextTestRunner(verbosity=2, resultclass=CoverageResult).run(suite)
+if not result.started:
+    raise SystemExit("ERROR: no non-skipped tests ran")
+raise SystemExit(0 if result.wasSuccessful() else 1)
 """
 
 
