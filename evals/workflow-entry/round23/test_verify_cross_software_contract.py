@@ -1,0 +1,50 @@
+"""Check that an unknown pipeline is not treated as a known difference."""
+import copy
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+
+HERE = Path(__file__).resolve().parent
+CONTRACT = Path("方法学/统计学指导/references/cross-software-output-contract.md")
+
+
+class UnknownPipelineReplay(unittest.TestCase):
+    def test_replay(self):
+        for side in (None, "local omitted", "local null", "source omitted"):
+            with self.subTest(side=side), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                target = root / "evals/workflow-entry/round23"
+                target.mkdir(parents=True)
+                (root / CONTRACT).parent.mkdir(parents=True)
+                shutil.copyfile(HERE.parents[2] / CONTRACT, root / CONTRACT)
+                script = target / "verify_cross_software_contract.py"
+                shutil.copyfile(HERE / script.name, script)
+                cases = json.loads((HERE / "cases.json").read_text(encoding="utf-8"))
+                rubric = json.loads((HERE / "rubric.json").read_text(encoding="utf-8"))
+                if side is not None:
+                    case = copy.deepcopy(next(row for row in cases if row["id"] == "known_condition_difference"))
+                    case["id"] = "unknown_pipeline"
+                    record, operation = side.split()
+                    if operation == "omitted":
+                        del case[record]["pipeline"]
+                    else:
+                        case[record]["pipeline"] = None
+                    cases.append(case)
+                    rubric[case["id"]] = {
+                        "implementation": "IMPLEMENTED", "comparability": "HOLD_DEFINITION",
+                        "numeric_comparison": False, "one_to_one_claim": False,
+                    }
+                (target / "cases.json").write_text(json.dumps(cases), encoding="utf-8")
+                (target / "rubric.json").write_text(json.dumps(rubric), encoding="utf-8")
+                result = subprocess.run([sys.executable, "-E", "-B", str(script)],
+                                        capture_output=True, text=True, timeout=10)
+                self.assertEqual(result.returncode, 0, result.stdout or result.stderr)
+                self.assertEqual(json.loads(result.stdout)["passed"], len(cases))
+
+
+if __name__ == "__main__":
+    unittest.main()

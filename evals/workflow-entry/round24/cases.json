@@ -1,0 +1,7 @@
+[
+  {"id":"normal_in_domain","kind":"numeric","values":[-1000,-990,-980,-970,-960],"lower_bound":-1024,"policy":"RAW","quantile":0.15},
+  {"id":"boundary_clamp","kind":"numeric","values":[-1050,-1030,-1000,-980,-960],"lower_bound":-1024,"policy":"CLAMP","quantile":0.15},
+  {"id":"boundary_exclude","kind":"numeric","values":[-1050,-1030,-1000,-980,-960],"lower_bound":-1024,"policy":"EXCLUDE","quantile":0.15},
+  {"id":"not_applicable_note","kind":"narrative","text":"operator note only"},
+  {"id":"unseen_unknown_policy","kind":"numeric","values":[-1050,-1000,-980],"lower_bound":null,"policy":null,"quantile":0.15}
+]

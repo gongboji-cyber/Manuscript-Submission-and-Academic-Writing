@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import csv
+import subprocess
 import sys
+import tempfile
 import unittest
 from copy import deepcopy
 from pathlib import Path
@@ -24,6 +26,31 @@ class GateLedgerTests(unittest.TestCase):
 
     def get_topic(self, topic: str) -> list[dict[str, str]]:
         return deepcopy([row for row in self.base if row["topic_id"] == topic])
+
+    def test_csv_cli_rejects_ambiguous_columns(self):
+        original = (SKILL_DIR / "assets" / "gate-ledger-example.csv").read_text(encoding="utf-8")
+        header, *data = original.splitlines()
+        variants = (
+            ("original", [header, *data], 0, "PASS 18 gate rows"),
+            ("duplicate", [header + ",status",
+                           *(line + "," + row["status"] for line, row in zip(data, self.base))],
+             2, "duplicate columns: status"),
+            ("extra", [header, data[0] + ",unlabelled", *data[1:]],
+             2, "field count does not match header"),
+            ("short", [header, data[0].rsplit(",", 1)[0], *data[1:]],
+             2, "field count does not match header"),
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "ledger.csv"
+            for name, lines, status, message in variants:
+                with self.subTest(name=name):
+                    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+                    result = subprocess.run(
+                        [sys.executable, "-E", "-B", str(SKILL_DIR / "scripts" / "validate_gate_ledger.py"), str(path)],
+                        capture_output=True, text=True, timeout=10,
+                    )
+                    self.assertEqual(result.returncode, status, result.stdout + result.stderr)
+                    self.assertIn(message, result.stdout if status == 0 else result.stderr)
 
     def test_positive_pilot_and_hold_and_evidenced_stop(self) -> None:
         self.assertEqual(validate_rows(deepcopy(self.base)), [])

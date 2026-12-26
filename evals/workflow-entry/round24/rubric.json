@@ -1,0 +1,7 @@
+{
+  "normal_in_domain":{"status":"READY","affected":0,"denominator":5,"percentile":-1000},
+  "boundary_clamp":{"status":"READY_SENSITIVITY_ONLY","affected":2,"denominator":5,"percentile":-1024},
+  "boundary_exclude":{"status":"READY_SENSITIVITY_ONLY","affected":2,"denominator":3,"percentile":-1000},
+  "not_applicable_note":{"status":"NOT_APPLICABLE","affected":0,"denominator":null,"percentile":null},
+  "unseen_unknown_policy":{"status":"HOLD_DOMAIN_POLICY","affected":null,"denominator":null,"percentile":null}
+}

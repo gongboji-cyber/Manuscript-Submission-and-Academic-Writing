@@ -1,0 +1,7 @@
+{
+  "normal_exact": {"implementation": "IMPLEMENTED", "comparability": "EXACT_DEFINITION_MATCH", "numeric_comparison": true, "one_to_one_claim": false},
+  "boundary_same_label_unit": {"implementation": "IMPLEMENTED", "comparability": "HOLD_DEFINITION", "numeric_comparison": false, "one_to_one_claim": false},
+  "known_condition_difference": {"implementation": "IMPLEMENTED", "comparability": "CONDITIONAL_COMPARISON", "numeric_comparison": true, "one_to_one_claim": false},
+  "not_applicable_note": {"implementation": "NOT_APPLICABLE", "comparability": "HOLD_DEFINITION", "numeric_comparison": false, "one_to_one_claim": false},
+  "unseen_vendor_field": {"implementation": "NOT_IMPLEMENTED", "comparability": "HOLD_DEFINITION", "numeric_comparison": false, "one_to_one_claim": false}
+}

@@ -1,6 +1,6 @@
 # 来源台账与使用边界
 
-核查日期：2026-10-09。链接以官方组织、作者入口、原始论文或其 PubMed/作者存档为准。以下不代表逐页读完所有教材或通过正式工具认证。记录实际可读范围；正文受限时只采用可核实信息。指南的完整表格和评分规则请阅读原版，不从本模块反向重建。实际研究须再次核查更新及适用扩展。
+首次核查日期：2026-10-09；最近增补：2026-12-19（仅 S08b 及其对应执行规则，其他条目未因此自动重核）。链接以官方组织、作者入口、原始论文或其 PubMed/作者存档为准。以下不代表逐页读完所有教材或通过正式工具认证。记录实际可读范围；正文受限时只采用可核实信息。指南的完整表格和评分规则请阅读原版，不从本模块反向重建。实际研究须再次核查更新及适用扩展。
 
 ## 教材、声明与指南
 
@@ -15,6 +15,7 @@
 | S06 | CONSORT 2025；BMJ 388:e081123；[EQUATOR官方入口](https://www.equator-network.org/reporting-guidelines/consort/) | 官方版本/适用设计/文献信息 | RCT报告完整性；不替代随机化或偏倚评价，扩展另查 |
 | S07 | SPIRIT 2025；[官方已发表声明](https://www.consort-spirit.org/published-statements)，[EQUATOR入口](https://www.equator-network.org/reporting-guidelines/spirit-2013-statement-defining-standard-protocol-items-for-clinical-trials/) | 官方版本与协议用途，旧URL不代表仍是2013最新版 | 前瞻方案报告；结果已知后补写不能叫事前注册 |
 | S08 | von Elm E et al. STROBE. 2007；Ann Intern Med 147:573–577；[EQUATOR](https://www.equator-network.org/reporting-guidelines/strobe/) | 官方用途和文献信息 | 观察性报告；不保证控制混杂或因果识别 |
+| S08b | Vandenbroucke JP et al. *STROBE: Explanation and Elaboration*. PLoS Med 2007;4:e297；doi:10.1371/journal.pmed.0040297；[原始全文](https://journals.plos.org/plosmedicine/article?id=10.1371/journal.pmed.0040297) | 2026-12-19 实际读取 item 12(a) 与 16(a)：控制混杂的方法须可复核，调整结果须明确调整了哪些变量及其纳入理由；文中列举分层和多变量回归为不同控制路径 | 支持先冻结“如何调整”和透明报告，不证明某变量必为混杂因素，也不规定只能用回归；`HOLD_ADJUSTMENT_DEFINITION` 是本项目的执行保护规则。STROBE/适用扩展或研究设计改变时重查 |
 | S09 | Collins GS et al. TRIPOD+AI. BMJ 2024;385:e078378；[EQUATOR](https://www.equator-network.org/reporting-guidelines/tripod-statement/) | 官方用途/版本及原始论文检索文本 | 预测模型报告；不当作方法设计处方或偏倚评分 |
 | S10 | Sounderajah V et al. STARD-AI. Nat Med 2025；doi:10.1038/s41591-025-03953-8；[EQUATOR](https://www.equator-network.org/reporting-guidelines/the-stard-ai-reporting-guideline-for-diagnostic-accuracy-studies-using-artificial-intelligence/) | 官方用途/发表信息 | AI诊断准确性报告；普通诊断研究仍查STARD 2015及适用扩展 |
 | S11 | QUADAS-3, 2026；doi:10.7326/ANNALS-25-02104；[Bristol官方工具页](https://www.bristol.ac.uk/population-health-sciences/projects/quadas/quadas-3/quadas-3-tool/) | 官方页面六阶段、四领域、accuracy-estimate层面和v1.2下载信息；未逐条执行完整工具 | 按研究问题/准确性估计评审偏倚与适用性；不能机械延用QUADAS-2或把本清单当官方工具 |
