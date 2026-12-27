@@ -14,7 +14,7 @@ CONTRACT = Path("方法学/统计学指导/references/cross-software-output-cont
 
 class UnknownPipelineReplay(unittest.TestCase):
     def test_replay(self):
-        for side in (None, "local omitted", "local null", "source omitted"):
+        for side in (None, "local omitted", "local null", "source omitted", "missing case"):
             with self.subTest(side=side), tempfile.TemporaryDirectory() as tmp:
                 root = Path(tmp)
                 target = root / "evals/workflow-entry/round23"
@@ -25,7 +25,9 @@ class UnknownPipelineReplay(unittest.TestCase):
                 shutil.copyfile(HERE / script.name, script)
                 cases = json.loads((HERE / "cases.json").read_text(encoding="utf-8"))
                 rubric = json.loads((HERE / "rubric.json").read_text(encoding="utf-8"))
-                if side is not None:
+                if side == "missing case":
+                    cases = [row for row in cases if row["id"] != "unseen_vendor_field"]
+                elif side is not None:
                     case = copy.deepcopy(next(row for row in cases if row["id"] == "known_condition_difference"))
                     case["id"] = "unknown_pipeline"
                     record, operation = side.split()
@@ -42,6 +44,10 @@ class UnknownPipelineReplay(unittest.TestCase):
                 (target / "rubric.json").write_text(json.dumps(rubric), encoding="utf-8")
                 result = subprocess.run([sys.executable, "-E", "-B", str(script)],
                                         capture_output=True, text=True, timeout=10)
+                if side == "missing case":
+                    self.assertNotEqual(result.returncode, 0, result.stdout)
+                    self.assertEqual(json.loads(result.stdout)["missing_case_ids"], ["unseen_vendor_field"])
+                    continue
                 self.assertEqual(result.returncode, 0, result.stdout or result.stderr)
                 self.assertEqual(json.loads(result.stdout)["passed"], len(cases))
 

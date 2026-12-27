@@ -48,6 +48,7 @@ def main():
     contract_text = contract.read_text(encoding="utf-8")
     cases = json.loads((root / "cases.json").read_text(encoding="utf-8"))
     rubric = json.loads((root / "rubric.json").read_text(encoding="utf-8"))
+    missing_case_ids = sorted(rubric.keys() - {case["id"] for case in cases})
     failures = []
     for case in cases:
         actual = classify(case)
@@ -59,11 +60,12 @@ def main():
         "cases": len(cases),
         "passed": len(cases) - len(failures),
         "failures": failures,
+        "missing_case_ids": missing_case_ids,
         "contract_tokens": len(CONTRACT_TOKENS),
         "missing_contract_tokens": missing_tokens,
     }
     print(json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True))
-    raise SystemExit(1 if failures or missing_tokens else 0)
+    raise SystemExit(1 if failures or missing_case_ids or missing_tokens else 0)
 
 
 if __name__ == "__main__":
