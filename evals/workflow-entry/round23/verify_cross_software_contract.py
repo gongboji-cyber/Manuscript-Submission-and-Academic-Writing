@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Deterministic synthetic check for the cross-software routing contract."""
 
+from collections import Counter
 import json
 from pathlib import Path
 
@@ -48,7 +49,9 @@ def main():
     contract_text = contract.read_text(encoding="utf-8")
     cases = json.loads((root / "cases.json").read_text(encoding="utf-8"))
     rubric = json.loads((root / "rubric.json").read_text(encoding="utf-8"))
-    missing_case_ids = sorted(rubric.keys() - {case["id"] for case in cases})
+    case_counts = Counter(case["id"] for case in cases)
+    missing_case_ids = sorted(rubric.keys() - case_counts.keys())
+    duplicate_case_ids = sorted(case_id for case_id, count in case_counts.items() if count > 1)
     failures = []
     for case in cases:
         actual = classify(case)
@@ -58,14 +61,16 @@ def main():
     missing_tokens = [token for token in CONTRACT_TOKENS if token not in contract_text]
     report = {
         "cases": len(cases),
-        "passed": len(cases) - len(failures),
+        "passed": sum(count == 1 for count in case_counts.values())
+        - sum(case_counts[failure["id"]] == 1 for failure in failures),
         "failures": failures,
         "missing_case_ids": missing_case_ids,
+        "duplicate_case_ids": duplicate_case_ids,
         "contract_tokens": len(CONTRACT_TOKENS),
         "missing_contract_tokens": missing_tokens,
     }
     print(json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True))
-    raise SystemExit(1 if failures or missing_case_ids or missing_tokens else 0)
+    raise SystemExit(1 if failures or missing_case_ids or duplicate_case_ids or missing_tokens else 0)
 
 
 if __name__ == "__main__":
