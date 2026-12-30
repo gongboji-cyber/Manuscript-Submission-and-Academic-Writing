@@ -14,7 +14,7 @@ CONTRACT = Path("方法学/统计学指导/references/cross-software-output-cont
 
 class UnknownPipelineReplay(unittest.TestCase):
     def test_replay(self):
-        for side in (None, "local omitted", "local null", "source omitted", "missing case", "duplicate case"):
+        for side in (None, "local omitted", "local null", "source omitted", "missing case", "duplicate case", "empty fixture"):
             with self.subTest(side=side), tempfile.TemporaryDirectory() as tmp:
                 root = Path(tmp)
                 target = root / "evals/workflow-entry/round23"
@@ -29,6 +29,8 @@ class UnknownPipelineReplay(unittest.TestCase):
                     cases = [row for row in cases if row["id"] != "unseen_vendor_field"]
                 elif side == "duplicate case":
                     cases.append(copy.deepcopy(cases[0]))
+                elif side == "empty fixture":
+                    cases, rubric = [], {}
                 elif side is not None:
                     case = copy.deepcopy(next(row for row in cases if row["id"] == "known_condition_difference"))
                     case["id"] = "unknown_pipeline"
@@ -46,6 +48,11 @@ class UnknownPipelineReplay(unittest.TestCase):
                 (target / "rubric.json").write_text(json.dumps(rubric), encoding="utf-8")
                 result = subprocess.run([sys.executable, "-E", "-B", str(script)],
                                         capture_output=True, text=True, timeout=10)
+                if side == "empty fixture":
+                    self.assertEqual(result.returncode, 1, result.stdout)
+                    self.assertEqual(result.stdout, "")
+                    self.assertEqual(json.loads(result.stderr)["fixture_error"], "no cases or rubric entries")
+                    continue
                 if side == "missing case":
                     self.assertNotEqual(result.returncode, 0, result.stdout)
                     self.assertEqual(json.loads(result.stdout)["missing_case_ids"], ["unseen_vendor_field"])

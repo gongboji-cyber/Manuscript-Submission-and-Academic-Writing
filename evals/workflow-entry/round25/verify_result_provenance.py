@@ -29,6 +29,8 @@ duplicate_ids = sorted(case_id for case_id, count in Counter(case["id"] for case
 if duplicate_ids:
     raise SystemExit(json.dumps({"duplicate_ids": duplicate_ids}, ensure_ascii=False))
 rubric = json.loads((ROOT / "rubric.json").read_text(encoding="utf-8"))
+if not cases and not rubric:
+    raise SystemExit(json.dumps({"fixture_error": "no cases or rubric entries"}))
 contract = (ROOT / "../../../方法学/统计学指导/references/cross-software-output-contract.md").resolve().read_text(encoding="utf-8")
 decisions = {case["id"]: decide(case) for case in cases}
 missing = [token for token in TOKENS if token not in contract]

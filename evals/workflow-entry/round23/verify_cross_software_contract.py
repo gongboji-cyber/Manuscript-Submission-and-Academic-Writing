@@ -49,6 +49,8 @@ def main():
     contract_text = contract.read_text(encoding="utf-8")
     cases = json.loads((root / "cases.json").read_text(encoding="utf-8"))
     rubric = json.loads((root / "rubric.json").read_text(encoding="utf-8"))
+    if not cases and not rubric:
+        raise SystemExit(json.dumps({"fixture_error": "no cases or rubric entries"}))
     case_counts = Counter(case["id"] for case in cases)
     missing_case_ids = sorted(rubric.keys() - case_counts.keys())
     duplicate_case_ids = sorted(case_id for case_id, count in case_counts.items() if count > 1)

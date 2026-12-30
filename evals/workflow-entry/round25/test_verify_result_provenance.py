@@ -42,6 +42,9 @@ class ProvenanceReplay(unittest.TestCase):
                 original = next(case for case in rows if case["id"] == "P01")
                 conflict = dict(original, local_state="UNKNOWN_RESULT_PROVENANCE")
                 cases.write_text(json.dumps([conflict, *rows]), encoding="utf-8")
+            elif change == "empty_fixture":
+                (run_dir / "cases.json").write_text("[]", encoding="utf-8")
+                (run_dir / "rubric.json").write_text("{}", encoding="utf-8")
             elif change == "rubric":
                 rubric = run_dir / "rubric.json"
                 data = json.loads(rubric.read_text(encoding="utf-8"))
@@ -74,6 +77,7 @@ class ProvenanceReplay(unittest.TestCase):
                         self.assertEqual(result.stdout, "")
                         marker = {
                             "duplicate_ids": '"duplicate_ids": ["P01"]',
+                            "empty_fixture": '"fixture_error": "no cases or rubric entries"',
                             "rubric": "NOT_A_MATCH",
                             "contract": "HOLD_RESULT_PROVENANCE",
                         }[change]
@@ -96,6 +100,9 @@ class ProvenanceReplay(unittest.TestCase):
 
     def test_contract_token_missing(self):
         self.check_replay("contract")
+
+    def test_empty_fixture_is_not_a_successful_replay(self):
+        self.check_replay("empty_fixture")
 
 
 if __name__ == "__main__":
