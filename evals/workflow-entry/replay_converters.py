@@ -38,8 +38,13 @@ def replay(variant, directory):
                   output / "input.csv"])
     duplicate = run([output / "convert_unitrows.py", materials / "duplicate.unitrows",
                      output / "duplicate.csv"])
-    if normal.returncode != 0 or duplicate.returncode == 0 or (output / "duplicate.csv").exists():
-        raise AssertionError("normal conversion or duplicate refusal failed")
+    if normal.returncode != 0:
+        raise AssertionError(f"{variant}: normal conversion failed: {normal.stderr.strip()}")
+    # Both frozen CLIs report expected input errors with exit 2 and an ERROR line.
+    if (duplicate.returncode != 2 or not duplicate.stderr.startswith("ERROR: ") or
+            "duplicate ID" not in duplicate.stderr or (output / "duplicate.csv").exists()):
+        raise AssertionError(f"{variant}: expected duplicate ID refusal (exit 2, no CSV); "
+                             f"got exit {duplicate.returncode}: {duplicate.stderr.strip()}")
     with (output / "input.csv").open(newline="", encoding="utf-8") as handle:
         rows = list(csv.DictReader(handle))
     if ([r["id"] for r in rows] != ["01", "02", "03"] or
