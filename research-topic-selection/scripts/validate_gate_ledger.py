@@ -10,7 +10,7 @@ from __future__ import annotations
 import argparse
 import csv
 import sys
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 
 GATES = ("G0", "G1", "G2", "G3", "G4", "G5")
@@ -134,11 +134,22 @@ def main() -> int:
     try:
         with args.csv_file.open("r", encoding="utf-8-sig", newline="") as handle:
             reader = csv.DictReader(handle)
-            missing = set(FIELDS) - set(reader.fieldnames or ())
+            header = reader.fieldnames or []
+            duplicates = sorted(name for name, count in Counter(header).items() if count > 1)
+            if duplicates:
+                print(f"ERROR duplicate columns: {', '.join(duplicates)}", file=sys.stderr)
+                return 2
+            missing = set(FIELDS) - set(header)
             if missing:
                 print(f"ERROR missing columns: {', '.join(sorted(missing))}", file=sys.stderr)
                 return 2
-            rows = list(reader)
+            rows = []
+            for row in reader:
+                if None in row or any(value is None for value in row.values()):
+                    print(f"ERROR CSV record ending at line {reader.line_num}: "
+                          "field count does not match header", file=sys.stderr)
+                    return 2
+                rows.append(row)
     except (OSError, csv.Error) as exc:
         print(f"ERROR reading {args.csv_file}: {exc}", file=sys.stderr)
         return 2

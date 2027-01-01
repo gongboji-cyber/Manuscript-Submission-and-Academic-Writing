@@ -1,0 +1,27 @@
+[
+  {
+    "id": "normal_exact",
+    "source": {"label": "Lesion volume", "measurand": "segmented lesion volume", "unit": "mm3", "roi": "same locked 3D mask", "aggregation": "per lesion", "method": "voxel count times voxel volume", "pipeline": "same resampled image"},
+    "local": {"implemented": true, "measurand": "segmented lesion volume", "unit": "mm3", "roi": "same locked 3D mask", "aggregation": "per lesion", "method": "voxel count times voxel volume", "pipeline": "same resampled image"}
+  },
+  {
+    "id": "boundary_same_label_unit",
+    "source": {"label": "Mean density", "measurand": "ROI voxel density", "unit": "HU", "roi": "whole lesion", "aggregation": "95th percentile", "method": "order statistic", "pipeline": "native reconstruction"},
+    "local": {"implemented": true, "measurand": "ROI voxel density", "unit": "HU", "roi": "whole lesion", "aggregation": "arithmetic mean", "method": "sum divided by voxel count", "pipeline": "native reconstruction"}
+  },
+  {
+    "id": "known_condition_difference",
+    "source": {"label": "Lesion volume", "measurand": "segmented lesion volume", "unit": "mm3", "roi": "same locked 3D mask", "aggregation": "per lesion", "method": "voxel count times voxel volume", "pipeline": "vendor reconstruction"},
+    "local": {"implemented": true, "measurand": "segmented lesion volume", "unit": "mm3", "roi": "same locked 3D mask", "aggregation": "per lesion", "method": "voxel count times voxel volume", "pipeline": "research reconstruction"}
+  },
+  {
+    "id": "not_applicable_note",
+    "source": {"label": "Operator note", "kind": "narrative audit field"},
+    "local": {"implemented": false, "kind": "numeric result"}
+  },
+  {
+    "id": "unseen_vendor_field",
+    "source": {"label": "Vendor Index Z", "measurand": null, "unit": "score", "roi": null, "aggregation": null, "method": null, "pipeline": null},
+    "local": {"implemented": false}
+  }
+]

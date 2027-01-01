@@ -1,0 +1,7 @@
+[
+  {"id":"P01","field_type":"numeric","implemented":true,"definition":"matched","source_state":"CONFIRMED_UNCHANGED","local_state":"CONFIRMED_UNCHANGED","same_versions":true},
+  {"id":"P02","field_type":"numeric","implemented":true,"definition":"matched","source_state":"MANUAL_EDITED_RECOMPUTED","local_state":"MANUAL_EDITED_NOT_RECOMPUTED","same_versions":false},
+  {"id":"P03","field_type":"numeric","implemented":true,"definition":"matched","source_state":"UNKNOWN_RESULT_PROVENANCE","local_state":"AUTO_UNREVIEWED","same_versions":false},
+  {"id":"P04","field_type":"narrative","implemented":false,"definition":"not_applicable","source_state":"not_applicable","local_state":"not_applicable","same_versions":false},
+  {"id":"P05","field_type":"numeric","implemented":true,"definition":"matched","source_state":"MANUAL_EDITED_RECOMPUTED","local_state":"AUTO_UNREVIEWED","same_versions":false,"comparison_question":"effect_of_manual_editing"}
+]

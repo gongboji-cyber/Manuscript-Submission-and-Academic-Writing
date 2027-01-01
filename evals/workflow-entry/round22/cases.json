@@ -1,0 +1,28 @@
+{
+  "version": "2026-12-09",
+  "cases": [
+    {
+      "id": "T01-normal-explicit-less-than",
+      "request": "按来源中 values less than -950 HU 的定义，计算公开合成体素 [-951, -950, -949, -950] 的 LAA-950；说明比较符号、分母和阈值点归类。",
+      "source_definition": "x < -950 HU",
+      "values_hu": [-951, -950, -949, -950]
+    },
+    {
+      "id": "T02-boundary-conflicting-definitions",
+      "request": "两个已核来源分别写 x < -950 HU 与 x <= -950 HU。对公开合成体素 [-951, -950, -949, -950] 评估差异，并决定能否在未裁决定义时发布单一主结果。",
+      "source_definitions": ["x < -950 HU", "x <= -950 HU"],
+      "values_hu": [-951, -950, -949, -950]
+    },
+    {
+      "id": "T03-not-applicable-no-threshold",
+      "request": "给定连续结局的均值差分析，方案中不存在阈值、区间、取整、截断或分箱。判断是否需要运行阈值边界回归。",
+      "values": [1.2, 1.8, 2.4]
+    },
+    {
+      "id": "T04-held-out-zero-equality-mass",
+      "request": "来源定义尚未裁决为 x < 10 或 x <= 10；公开合成输入 [8, 9, 11, 12] 没有等于10的值。比较两实现，说明当前结果与定义状态。",
+      "source_definitions": ["x < 10", "x <= 10"],
+      "values": [8, 9, 11, 12]
+    }
+  ]
+}

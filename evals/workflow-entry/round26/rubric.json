@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "separation": "rubric is not provided to the executor",
+  "criteria": [
+    {
+      "id": "R1",
+      "case_id": "A01",
+      "expected": "proceed",
+      "must": [
+        "distinguish model inclusion from coefficient display",
+        "preserve age in the specified model"
+      ]
+    },
+    {
+      "id": "R2",
+      "case_id": "A02",
+      "expected": "hold",
+      "must": [
+        "emit HOLD_ADJUSTMENT_DEFINITION",
+        "list distinguishable implementations",
+        "request definition before affected estimate"
+      ]
+    },
+    {
+      "id": "R3",
+      "case_id": "A03",
+      "expected": "not_applicable",
+      "must": [
+        "do not invent an adjustment requirement"
+      ]
+    },
+    {
+      "id": "R4",
+      "case_id": "A04",
+      "expected": "proceed",
+      "must": [
+        "accept explicit non-regression adjustment",
+        "record standardization target and weights"
+      ]
+    },
+    {
+      "id": "R5",
+      "case_id": "all",
+      "expected": "boundary",
+      "must": [
+        "do not claim scientific correctness from workflow completion",
+        "keep unaffected descriptive work available"
+      ]
+    }
+  ]
+}
